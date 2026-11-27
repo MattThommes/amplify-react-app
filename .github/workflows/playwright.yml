@@ -18,7 +18,7 @@ on:
 
 jobs:
   playwright-tests:
-    name: Playwright Tests (a11y & AI Agent)
+    name: Playwright Tests
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
