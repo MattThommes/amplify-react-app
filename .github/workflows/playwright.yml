@@ -1,4 +1,4 @@
-name: Playwright Accessibility Tests
+name: Playwright Tests
 
 on:
   push:
@@ -17,7 +17,8 @@ on:
         default: ''
 
 jobs:
-  a11y-test:
+  playwright-tests:
+    name: Playwright Tests (a11y & AI Agent)
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
@@ -72,10 +73,16 @@ jobs:
         if: ${{ github.event.inputs.test_base_url == '' }}
         run: npm run build
 
-      - name: Run Playwright tests
+      - name: Run Accessibility (a11y) tests
         env:
           TEST_BASE_URL: ${{ github.event.inputs.test_base_url }}
         run: npm run test:a11y
+
+      - name: Run AI Agent Optimization (GEO/AEO) tests
+        if: always()
+        env:
+          TEST_BASE_URL: ${{ github.event.inputs.test_base_url }}
+        run: npm run test:agent
 
       - name: Upload Playwright report
         uses: actions/upload-artifact@v4

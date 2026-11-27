@@ -133,13 +133,26 @@ test.describe('AI Agent Optimization (AEO / GEO) & Prompts Verification', () => 
             const response = await page.goto(targetUrl, { waitUntil: 'domcontentloaded' });
             expect(response?.status(), `Failed loading citation ${item.expectedCitation}`).toBe(200);
 
-            const bodyText = await page.locator('body').innerText();
-            const pageContent = await page.content();
+            // Wait for React to mount in SPAs
+            const rootLocator = page.locator('#root');
+            if (await rootLocator.count() > 0) {
+                await rootLocator.first().waitFor({ state: 'attached', timeout: 5000 }).catch(() => {});
+            }
+
+            const normalizeText = (text: string) => text
+                .toLowerCase()
+                .replace(/[\u2018\u2019]/g, "'")
+                .replace(/[\u201C\u201D]/g, '"')
+                .replace(/[\u2013\u2014]/g, '-')
+                .replace(/\s+/g, ' ');
+
+            const bodyText = normalizeText(await page.locator('body').innerText());
+            const pageContent = normalizeText(await page.content());
 
             for (const keyword of item.expectedKeywords) {
-                const keywordLower = keyword.toLowerCase();
-                const foundInBody = bodyText.toLowerCase().includes(keywordLower);
-                const foundInHtml = pageContent.toLowerCase().includes(keywordLower);
+                const keywordNorm = normalizeText(keyword);
+                const foundInBody = bodyText.includes(keywordNorm);
+                const foundInHtml = pageContent.includes(keywordNorm);
 
                 expect(
                     foundInBody || foundInHtml,
